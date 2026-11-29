@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4">
+  <div class="col-md-8 col-lg-6">
+    <div class="panel">
+      <h2 class="h3">We couldn't find that page</h2>
+      <p class="text-secondary">The link may be wrong, or you may not have access to it.</p>
+      {% if user.is_authenticated %}
+        <a class="btn btn-accent" href="{% url 'dashboard' %}">Back to today</a>
+      {% else %}
+        <a class="btn btn-accent" href="{% url 'home' %}">Go to the home page</a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

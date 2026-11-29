@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "friend" %}{{ owner.username }}'s calendar{% else %}Calendar{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    {% if mode == "friend" %}
+      <p class="mb-1"><a href="{% url 'friends' %}">Friends</a></p>
+      <h2 class="h3 mb-1">{{ owner.username }}'s log</h2>
+      <p class="text-secondary">You're viewing this read-only. Private days are hidden.</p>
+    {% else %}
+      <h2 class="h3 mb-3">Your calendar</h2>
+    {% endif %}
+
+    <div class="panel">
+      <div class="cal-head mb-3">
+        {% if prev %}
+          <a class="btn btn-outline-ink btn-sm" href="?month={{ prev }}" aria-label="Previous month">Prev</a>
+        {% else %}<span></span>{% endif %}
+        <div class="text-center">
+          <h3 class="h5 mb-0">{{ month_start|date:"F Y" }}</h3>
+          <div class="log-meta">{{ logged_count }} day{{ logged_count|pluralize }} logged · {{ study_total }} h studied</div>
+        </div>
+        {% if next %}
+          <a class="btn btn-outline-ink btn-sm" href="?month={{ next }}" aria-label="Next month">Next</a>
+        {% else %}<span></span>{% endif %}
+      </div>
+
+      <div class="cal-grid">
+        {% for d in weekdays %}<div class="cal-dow">{{ d }}</div>{% endfor %}
+        {% for week in weeks %}
+          {% for cell in week %}
+            {% if cell.entry %}
+              {% if mode == "friend" %}
+                <a class="cal-cell has-entry{% if cell.is_today %} is-today{% endif %}" href="{% url 'friend_entry_detail' owner.username cell.date %}">
+              {% else %}
+                <a class="cal-cell has-entry{% if cell.is_today %} is-today{% endif %}" href="{% url 'entry_detail' cell.date %}">
+              {% endif %}
+                <span class="num">{{ cell.date.day }}</span>
+                <span>
+                  <span class="mark">{{ cell.entry.get_mood_display|slice:":1" }}</span>
+                  <span class="hrs d-block">{{ cell.entry.study_hours }} h</span>
+                </span>
+              </a>
+            {% elif cell.notice %}
+              <div class="cal-cell has-notice{% if cell.is_today %} is-today{% endif %}" title="{{ owner.username }} {{ cell.notice.action_text }} on {{ cell.notice.created_at|date:'j M, g:i a' }}">
+                <span class="num">{{ cell.date.day }}</span>
+                <span class="note">{% if cell.notice.kind == "deleted" %}Deleted{% else %}Hidden{% endif %}</span>
+              </div>
+            {% elif mode == "own" and cell.in_month and not cell.is_future %}
+              <a class="cal-cell can-add{% if cell.is_today %} is-today{% endif %}" href="{% url 'entry_create' %}?date={{ cell.date|date:'Y-m-d' }}" title="Add this day">
+                <span class="num">{{ cell.date.day }}</span>
+                <span class="plus">+</span>
+              </a>
+            {% else %}
+              <div class="cal-cell{% if not cell.in_month %} is-other{% endif %}{% if cell.is_future %} is-future{% endif %}{% if cell.is_today %} is-today{% endif %}">
+                <span class="num">{{ cell.date.day }}</span>
+              </div>
+            {% endif %}
+          {% endfor %}
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if mode == "friend" %}
+      <div class="panel mt-4">
+        <h3 class="h5">Recent activity</h3>
+        {% for ev in activity %}
+          <div class="py-2 border-bottom">
+            <strong>{{ owner.username }}</strong> {{ ev.action_text }}
+            <div class="log-meta">{{ ev.created_at|date:"j M Y, g:i a" }}</div>
+          </div>
+        {% empty %}
+          <p class="text-secondary mb-0">Nothing has been deleted or hidden since you joined.</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Friends{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="h3 mb-3">Friends</h2>
+
+    <div class="panel mb-4">
+      <h3 class="h5">Let a friend view your log</h3>
+      <p class="text-secondary">
+        Create an invite link and send it to your friend. When they open it and accept, they can view your days
+        (read-only, never the ones you mark private). They'll also see, and get an email, if you delete or hide a day they could see.
+        A link works once and expires after {{ valid_days }} days.
+      </p>
+      <form method="post" action="{% url 'invite_create' %}">
+        {% csrf_token %}
+        <button class="btn btn-accent" type="submit">Create invite link</button>
+      </form>
+
+      {% if invites %}
+        <hr>
+        <h4 class="h6">Open invites</h4>
+        {% for link in invites %}
+          <div class="mb-3">
+            {% if link.is_expired %}
+              <div class="log-meta mb-1">Expired · created {{ link.created_at|date:"j M" }}</div>
+            {% else %}
+              <div class="input-group">
+                <input type="text" class="form-control" value="{{ link.url }}" readonly id="invite-{{ link.pk }}" aria-label="Invite link">
+                <button class="btn btn-outline-ink" type="button" data-copy="invite-{{ link.pk }}">Copy</button>
+              </div>
+              <div class="log-meta mt-1">Expires {{ link.expires_at|date:"j M, g:i a" }}</div>
+            {% endif %}
+            <form method="post" action="{% url 'link_remove' link.pk %}" class="mt-1">
+              {% csrf_token %}
+              <button class="btn btn-link btn-sm text-danger p-0" type="submit">Cancel this invite</button>
+            </form>
+          </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+
+    <div class="panel mb-4">
+      <h3 class="h5">People who can view your log</h3>
+      {% for link in viewers %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <div>
+            <strong>{{ link.viewer.username }}</strong>
+            <div class="log-meta">Since {{ link.accepted_at|date:"j M Y" }}</div>
+          </div>
+          <form method="post" action="{% url 'link_remove' link.pk %}">
+            {% csrf_token %}
+            <button class="btn btn-outline-danger btn-sm" type="submit">Remove access</button>
+          </form>
+        </div>
+      {% empty %}
+        <p class="text-secondary mb-0">Nobody yet. Create an invite above. Your friend will see when you delete or hide a day they could see.</p>
+      {% endfor %}
+    </div>
+
+    <div class="panel">
+      <h3 class="h5">Logs shared with you</h3>
+      {% for link in shared_with_me %}
+        <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+          <a href="{% url 'friend_calendar' link.owner.username %}"><strong>{{ link.owner.username }}</strong></a>
+          <div class="d-flex gap-2">
+            <form method="post" action="{% url 'link_toggle_email' link.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-ink btn-sm" type="submit">Email alerts: {% if link.notify_by_email %}On{% else %}Off{% endif %}</button>
+            </form>
+            <form method="post" action="{% url 'link_remove' link.pk %}">
+              {% csrf_token %}
+              <button class="btn btn-outline-ink btn-sm" type="submit">Stop following</button>
+            </form>
+          </div>
+        </div>
+      {% empty %}
+        <p class="text-secondary mb-0">When a friend sends you an invite link, open it and their log shows up here. You'll get an email if they delete or hide a day you could see.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll("[data-copy]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.dataset.copy);
+      input.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(input.value) : Promise.reject())
+        .catch(function () { document.execCommand("copy"); })
+        .finally(function () {
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = "Copy"; }, 1500);
+        });
+    });
+  });
+</script>
+{% endblock %}

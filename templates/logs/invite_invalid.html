@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Invite unavailable{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <div class="panel">
+      <h2 class="h4">This invite can't be used</h2>
+      <p class="text-secondary">{{ reason }}</p>
+      <a class="btn btn-accent" href="{% url 'dashboard' %}">Go to my dashboard</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

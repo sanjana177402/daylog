@@ -1,0 +1,187 @@
+:root {
+  --ink: #1b2433;
+  --paper: #f7f8fa;
+  --line: #dfe3ea;
+  --accent: #0f766e;
+  --accent-dark: #0b5a54;
+  --mark: #f5c542;
+  --muted: #667085;
+}
+
+body {
+  font-family: "DM Sans", system-ui, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4, .brand {
+  font-family: "Bricolage Grotesque", "DM Sans", sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.navbar {
+  background: var(--ink);
+}
+.navbar .brand {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.35rem;
+  text-decoration: none;
+}
+.navbar .brand span { color: var(--mark); }
+.navbar .nav-link { color: #cfd6e4; }
+.navbar .nav-link:hover { color: #fff; }
+
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover, .btn-accent:focus {
+  background: var(--accent-dark);
+  border-color: var(--accent-dark);
+  color: #fff;
+}
+.btn-outline-ink {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn-outline-ink:hover { background: var(--ink); color: #fff; }
+
+a { color: var(--accent); }
+
+/* Page sections */
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.5rem;
+}
+
+/* The logbook: one ruled row per day */
+.log-row {
+  display: flex;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+.log-row:last-child { border-bottom: 0; }
+.log-row:hover { background: #fbfcfd; }
+.log-date {
+  flex: 0 0 4.2rem;
+  text-align: center;
+  line-height: 1.1;
+}
+.log-date .day {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+}
+.log-date .mon { font-size: 0.8rem; color: var(--muted); }
+.log-body { flex: 1; min-width: 0; }
+.log-body p {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.log-meta { color: var(--muted); font-size: 0.85rem; }
+
+.stat {
+  font-family: "Bricolage Grotesque", sans-serif;
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1;
+}
+.stat-label { color: var(--muted); font-size: 0.85rem; }
+
+.hero-title {
+  font-size: clamp(2.4rem, 7vw, 4.2rem);
+  font-weight: 800;
+  line-height: 1.02;
+}
+.hero-title .mark {
+  background: linear-gradient(transparent 62%, var(--mark) 62%);
+}
+
+.form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 0.2rem rgba(15, 118, 110, 0.2);
+}
+.form-check-input:checked {
+  background-color: var(--accent);
+  border-color: var(--accent);
+}
+
+footer { color: var(--muted); font-size: 0.85rem; }
+
+/* Calendar */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.cal-dow {
+  padding: 0.4rem 0.25rem;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfd;
+}
+.cal-cell {
+  position: relative;
+  min-height: 4.6rem;
+  padding: 0.35rem 0.4rem;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.cal-cell.is-other { background: var(--paper); color: #b3bac6; }
+.cal-cell.is-future { color: #b3bac6; }
+.cal-cell .num { font-size: 0.85rem; font-weight: 500; }
+.cal-cell.is-today .num {
+  display: inline-block;
+  min-width: 1.5rem;
+  text-align: center;
+  background: var(--ink);
+  color: #fff;
+  border-radius: 999px;
+}
+.cal-cell.has-entry { background: #ecf7f5; }
+.cal-cell.has-entry:hover { background: #dff1ee; }
+a.cal-cell.can-add:hover { background: #fbfcfd; }
+.cal-cell .mark { font-size: 1.05rem; line-height: 1; }
+.cal-cell .hrs { font-size: 0.72rem; color: var(--accent-dark); font-weight: 700; }
+.cal-cell .plus { font-size: 0.8rem; color: #b3bac6; }
+@media (max-width: 576px) {
+  .cal-cell { min-height: 3.6rem; padding: 0.25rem; }
+  .cal-cell .hrs { display: none; }
+}
+
+/* Deleted / hidden marker on a friend's calendar */
+.cal-cell.has-notice { background: #fdf3f2; }
+.cal-cell .note {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #b42318;
+}
+@media (max-width: 576px) {
+  .navbar .btn-link.nav-link { padding-left: 0; }
+  .log-date { flex-basis: 3.2rem; }
+  .panel { padding: 1.1rem; }
+  .cal-cell .mark { font-size: 0.95rem; }
+  .cal-cell .note { font-size: 0.62rem; }
+}
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 2px; }

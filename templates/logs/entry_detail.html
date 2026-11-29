@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{{ entry.date|date:"j M Y" }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <p><a href="{% url 'entry_list' %}">All days</a> · <a href="{% url 'calendar' %}?month={{ entry.date|date:'Y-m' }}">Calendar</a></p>
+    <div class="panel">
+      <h2 class="h3">{{ entry.date|date:"l, j F Y" }}</h2>
+      <p class="log-meta mb-4">
+        {{ entry.get_mood_display }} · {{ entry.study_hours }} h studied{% if entry.is_private %} · Private{% endif %}
+      </p>
+      <h3 class="h6">What I did</h3>
+      <p style="white-space: pre-line">{{ entry.summary }}</p>
+      {% if entry.notes %}
+        <h3 class="h6 mt-4">Notes</h3>
+        <p style="white-space: pre-line">{{ entry.notes }}</p>
+      {% endif %}
+      <hr>
+      <div class="d-flex gap-2">
+        <a class="btn btn-accent" href="{% url 'entry_edit' entry.date %}">Edit</a>
+        <a class="btn btn-outline-danger" href="{% url 'entry_delete' entry.date %}">Delete</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

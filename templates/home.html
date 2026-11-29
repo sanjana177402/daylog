@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Small days, big proof{% endblock %}
+{% block content %}
+<div class="row justify-content-center py-4 py-md-5">
+  <div class="col-lg-9">
+    <h1 class="hero-title mb-3">Small days,<br><span class="mark">big proof.</span></h1>
+    <p class="fs-5 text-secondary col-md-8 px-0">
+      Write down what you did today in under a minute. Later, open any date and see exactly how that day went.
+    </p>
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <a class="btn btn-accent btn-lg" href="{% url 'signup' %}">Start your log</a>
+      <a class="btn btn-outline-ink btn-lg" href="{% url 'login' %}">I already have an account</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

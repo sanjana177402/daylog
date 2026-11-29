@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ owner.username }} · {{ entry.date|date:"j M Y" }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <p><a href="{% url 'friend_calendar' owner.username %}?month={{ entry.date|date:'Y-m' }}">Back to {{ owner.username }}'s calendar</a></p>
+    <div class="panel">
+      <p class="log-meta mb-1">{{ owner.username }}</p>
+      <h2 class="h3">{{ entry.date|date:"l, j F Y" }}</h2>
+      <p class="log-meta mb-4">{{ entry.get_mood_display }} · {{ entry.study_hours }} h studied</p>
+      <h3 class="h6">What they did</h3>
+      <p style="white-space: pre-line">{{ entry.summary }}</p>
+      {% if entry.notes %}
+        <h3 class="h6 mt-4">Notes</h3>
+        <p style="white-space: pre-line">{{ entry.notes }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
