@@ -1,4 +1,5 @@
 from django.contrib import messages
+from django.db.models import Q
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -6,6 +7,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from .calendar_utils import build_month, parse_month
+from .forms import CommentForm
 from .models import ActivityEvent, DailyEntry, FriendLink
 from .permissions import get_shared_link_or_404, get_shared_owner_or_404
 
@@ -51,7 +53,16 @@ def friend_calendar(request, username):
 def friend_entry_detail(request, username, date):
     owner = get_shared_owner_or_404(request.user, username)
     entry = get_object_or_404(DailyEntry, user=owner, date=date, is_private=False)
-    return render(request, "logs/friend_entry_detail.html", {"entry": entry, "owner": owner})
+    # A friend sees their own comments and the owner's replies, never other friends' comments.
+    comments = entry.comments.filter(Q(author=request.user) | Q(author=owner)).select_related("author")
+    context = {
+        "entry": entry,
+        "owner": owner,
+        "comments": comments,
+        "comment_form": CommentForm(),
+        "mode": "friend",
+    }
+    return render(request, "logs/friend_entry_detail.html", context)
 
 
 # ---------- friends page ----------

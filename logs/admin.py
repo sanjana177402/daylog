@@ -10,7 +10,7 @@ class DailyEntryAdmin(admin.ModelAdmin):
     search_fields = ("user__username", "summary", "notes")
 
 
-from .models import ActivityEvent, FriendLink  # noqa: E402
+from .models import ActivityEvent, Comment, FriendLink  # noqa: E402
 
 
 @admin.register(FriendLink)
@@ -23,3 +23,9 @@ class FriendLinkAdmin(admin.ModelAdmin):
 class ActivityEventAdmin(admin.ModelAdmin):
     list_display = ("owner", "kind", "entry_date", "created_at")
     list_filter = ("kind",)
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display = ("author", "entry", "created_at")
+    search_fields = ("text", "author__username")

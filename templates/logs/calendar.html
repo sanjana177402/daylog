@@ -6,7 +6,8 @@
     {% if mode == "friend" %}
       <p class="mb-1"><a href="{% url 'friends' %}">Friends</a></p>
       <h2 class="h3 mb-1">{{ owner.username }}'s log</h2>
-      <p class="text-secondary">You're viewing this read-only. Private days are hidden.</p>
+      <p class="text-secondary">You're viewing this read-only. Private days are hidden.
+        <a href="{% url 'friend_stats' owner.username %}">See their stats</a></p>
     {% else %}
       <h2 class="h3 mb-3">Your calendar</h2>
     {% endif %}
@@ -38,7 +39,7 @@
                 <span class="num">{{ cell.date.day }}</span>
                 <span>
                   <span class="mark">{{ cell.entry.get_mood_display|slice:":1" }}</span>
-                  <span class="hrs d-block">{{ cell.entry.study_hours }} h</span>
+                  <span class="hrs">{{ cell.entry.study_hours }} h</span>
                 </span>
               </a>
             {% elif cell.notice %}

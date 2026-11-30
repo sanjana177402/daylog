@@ -144,3 +144,23 @@ class ActivityEvent(models.Model):
     def action_text(self):
         verb = "deleted" if self.kind == self.DELETED else "hid"
         return f"{verb} the entry for {self.entry_date.day} {self.entry_date:%b}"
+
+
+class Comment(models.Model):
+    """A comment on one day's entry, by the owner or by a friend who can see it."""
+
+    MAX_LENGTH = 500
+    MAX_PER_HOUR = 10
+
+    entry = models.ForeignKey(DailyEntry, on_delete=models.CASCADE, related_name="comments")
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="comments"
+    )
+    text = models.CharField(max_length=MAX_LENGTH)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
+
+    def __str__(self):
+        return f"{self.author} on {self.entry.date}"

@@ -33,6 +33,9 @@ python manage.py test
 - Month calendar for your own log, with one-click "add this day"
 - Friend invites: single-use links that expire after 7 days
 - Friends get a read-only view of your calendar and days; days marked private never show
+- Stats page (own, and a friend's public days): streaks, 30-day and 8-week charts, best weekday, moods
+- Comments on a day: friends see their own comments and the owner's replies; email alerts both ways
+- Soft pastel theme with a light / night toggle (remembered in the browser)
 - Either side can end the sharing at any time
 - If you delete a day (or hide one your friend could see), your friend sees a marker on the calendar, an entry in "Recent activity", and gets an email (they can switch emails off)
 - Every query is scoped to the logged-in user or an accepted friend link (tested)
@@ -64,4 +67,4 @@ Render's free Postgres expires after 30 days and its free web services block SMT
 Free Render web services sleep after about 15 idle minutes, so the first visit can take up to a minute.
 
 ## Roadmap
-- Week 4+: charts, comments, AI weekly recap
+- Next: password reset by email, AI weekly recap

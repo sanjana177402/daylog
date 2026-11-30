@@ -1,7 +1,7 @@
 from django import forms
 from django.utils import timezone
 
-from .models import DailyEntry
+from .models import Comment, DailyEntry
 
 FIELD_WIDGETS = {
     "summary": forms.Textarea(attrs={"rows": 4, "placeholder": "What did you get done today?"}),
@@ -44,3 +44,26 @@ class EntryForm(forms.ModelForm):
                 "You already have an entry for this date. Edit that one instead."
             )
         return date
+
+
+class CommentForm(forms.ModelForm):
+    class Meta:
+        model = Comment
+        fields = ["text"]
+        widgets = {
+            "text": forms.TextInput(
+                attrs={
+                    "class": "form-control",
+                    "placeholder": "Write a comment...",
+                    "maxlength": Comment.MAX_LENGTH,
+                    "autocomplete": "off",
+                }
+            )
+        }
+        labels = {"text": ""}
+
+    def clean_text(self):
+        text = self.cleaned_data["text"].strip()
+        if not text:
+            raise forms.ValidationError("Write something first.")
+        return text

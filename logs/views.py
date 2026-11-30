@@ -8,7 +8,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .forms import EntryForm, TodayEntryForm
+from .forms import CommentForm, EntryForm, TodayEntryForm
 from .models import ActivityEvent, DailyEntry
 from .notifications import has_viewers, send_event_emails
 from .utils import get_current_streak
@@ -97,7 +97,13 @@ def entry_create(request):
 @login_required
 def entry_detail(request, date):
     entry = get_object_or_404(DailyEntry, user=request.user, date=date)
-    return render(request, "logs/entry_detail.html", {"entry": entry})
+    context = {
+        "entry": entry,
+        "comments": entry.comments.select_related("author"),
+        "comment_form": CommentForm(),
+        "mode": "own",
+    }
+    return render(request, "logs/entry_detail.html", context)
 
 
 @login_required

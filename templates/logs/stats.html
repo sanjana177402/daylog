@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{% if mode == "friend" %}{{ owner.username }}'s stats{% else %}Stats{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-9">
+    {% if mode == "friend" %}
+      <p class="mb-1"><a href="{% url 'friend_calendar' owner.username %}">Back to {{ owner.username }}'s calendar</a></p>
+      <h2 class="h3 mb-1">{{ owner.username }}'s stats</h2>
+      <p class="text-secondary">Based on the days they share with you.</p>
+    {% else %}
+      <h2 class="h3 mb-3">Your stats</h2>
+    {% endif %}
+
+    {% if days_logged == 0 %}
+      <div class="panel"><p class="mb-0">Nothing to chart yet. Log a few days and your stats will appear here.</p></div>
+    {% else %}
+      <div class="stat-grid mb-4">
+        <div class="stat-card"><div class="stat">{{ current_streak }}</div><div class="stat-label">current streak (days)</div></div>
+        <div class="stat-card"><div class="stat">{{ longest_streak }}</div><div class="stat-label">longest streak</div></div>
+        <div class="stat-card"><div class="stat">{{ days_logged }}</div><div class="stat-label">days logged</div></div>
+        <div class="stat-card"><div class="stat">{{ total_hours|floatformat:"-1" }}</div><div class="stat-label">hours studied</div></div>
+        <div class="stat-card"><div class="stat">{{ avg_hours|floatformat:1 }}</div><div class="stat-label">avg hours per logged day</div></div>
+        <div class="stat-card">
+          {% if best_day %}
+            <div class="stat">{{ best_day.hours|floatformat:"-1" }}</div>
+            <div class="stat-label">best day ({{ best_day.date|date:"j M" }})</div>
+          {% else %}
+            <div class="stat">-</div><div class="stat-label">best day</div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <div class="d-flex justify-content-between align-items-baseline">
+          <h3 class="h5">Last 30 days</h3>
+          <span class="log-meta">{{ last_30_total|floatformat:"-1" }} h in total</span>
+        </div>
+        <div class="bars dense" role="img" aria-label="Study hours for each of the last 30 days">
+          {% for d in last_30 %}
+            <div class="bar-col" title="{{ d.date|date:'j M' }}: {% if d.logged %}{{ d.hours|floatformat:'-1' }} h{% else %}not logged{% endif %}">
+              <div class="bar-area"><div class="bar{% if not d.logged %} none{% endif %}" style="height: {{ d.pct }}%"></div></div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="axis"><span>{{ last_30.0.date|date:"j M" }}</span><span>Today</span></div>
+      </div>
+
+      <div class="panel mb-4">
+        <h3 class="h5">Last 8 weeks</h3>
+        <div class="bars" role="img" aria-label="Study hours for each of the last 8 weeks">
+          {% for w in weeks %}
+            <div class="bar-col" title="Week of {{ w.start|date:'j M' }}: {{ w.hours|floatformat:'-1' }} h over {{ w.days_logged }} day{{ w.days_logged|pluralize }}">
+              <div class="bar-area"><div class="bar" style="height: {{ w.pct }}%"></div></div>
+              <div class="bar-val">{{ w.hours|floatformat:"-1" }}</div>
+              <div class="bar-lbl">{{ w.start|date:"j M" }}</div>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="log-meta mt-2">Each bar is a week starting on the date shown (Monday).</div>
+      </div>
+
+      <div class="panel mb-4">
+        <div class="d-flex justify-content-between align-items-baseline">
+          <h3 class="h5">Average hours by weekday</h3>
+          {% if best_weekday %}<span class="log-meta">Strongest day: {{ best_weekday }}</span>{% endif %}
+        </div>
+        <div class="bars" role="img" aria-label="Average study hours for each weekday">
+          {% for w in weekday_avgs %}
+            <div class="bar-col" title="{{ w.label }}: {{ w.avg|floatformat:1 }} h average over {{ w.days }} day{{ w.days|pluralize }}">
+              <div class="bar-area"><div class="bar{% if not w.days %} none{% endif %}" style="height: {{ w.pct }}%"></div></div>
+              <div class="bar-val">{{ w.avg|floatformat:"-1" }}</div>
+              <div class="bar-lbl">{{ w.label }}</div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel mb-4">
+        <h3 class="h5">Moods</h3>
+        {% for m in moods %}
+          <div class="mood-row">
+            <span>{{ m.label }}</span>
+            <div class="hbar"><div style="width: {{ m.pct }}%"></div></div>
+            <span class="mood-count">{{ m.count }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
