@@ -6,7 +6,7 @@ services:
     name: daylog
     runtime: python
     plan: free
-    buildCommand: "./build.sh"
+    buildCommand: "bash build.sh"
     startCommand: "gunicorn config.wsgi:application --workers 2 --timeout 60"
     healthCheckPath: /login/
     envVars:
